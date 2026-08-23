@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Отработка</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #0b0e1a;
+            color: #e0e4f0;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin: 0;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(22, 28, 46, 0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 40px;
+            padding: 28px 24px 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        /* Первая строка — жирная и заметная */
+        .current-datetime {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: rgba(255,255,255,0.05);
+            padding: 14px 0;
+            border-radius: 60px;
+            margin-bottom: 6px;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(111, 207, 151, 0.2);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .static-end {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #8e9acb;
+            margin-bottom: 20px;
+            letter-spacing: 0.3px;
+            background: rgba(255,255,255,0.03);
+            padding: 6px 0;
+            border-radius: 30px;
+        }
+        .scale-wrapper {
+            margin-bottom: 14px;
+            max-width: 95vw;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #8e9acb;
+            padding: 0 4px 6px 4px;
+            letter-spacing: 0.3px;
+        }
+        .scale {
+            position: relative;
+            height: 42px;
+            border-radius: 40px;
+            background: #2a3150;
+            overflow: hidden;
+            display: flex;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+        }
+        .scale-segment {
+            height: 100%;
+            transition: width 0.2s ease;
+        }
+        .scale-passed { background: #6fcf97; }
+        .scale-remaining { background: #eceff4; }
+        .scale-bought { background: #27ae60; }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #b0bedd;
+            padding: 6px 4px 12px 4px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 14px;
+        }
+        .info-row div {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .info-row .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 20px;
+        }
+        .dot-green-light { background: #6fcf97; }
+        .dot-white { background: #eceff4; }
+        .dot-green-dark { background: #27ae60; }
+
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 10px;
+            margin: 12px 0 16px 0;
+            background: rgba(255,255,255,0.03);
+            padding: 18px 16px;
+            border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .input-field {
+            flex: 1 1 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .input-field label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8894c0;
+        }
+        .input-field input {
+            background: #141b2b;
+            border: 1px solid #2f3a5a;
+            border-radius: 30px;
+            padding: 12px 18px;
+            font-size: 1.1rem;
+            color: #ffffff;
+            outline: none;
+            transition: border 0.2s;
+            width: 100%;
+        }
+        .input-field input:focus {
+            border-color: #6fcf97;
+        }
+        .input-field input::placeholder {
+            color: #47527a;
+        }
+
+        /* Три блока с процентами и сроками */
+        .stats-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 24px;
+            padding: 12px 16px;
+            margin: 6px 0;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .stats-block .label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #b0bedd;
+            letter-spacing: 0.3px;
+        }
+        .stats-block .label .percent {
+            color: #f1c40f;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .stats-block .time {
+            font-size: 0.9rem;
+            color: #d0d8e8;
+            padding-left: 4px;
+            font-weight: 400;
+        }
+        .stats-divider {
+            border: none;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            margin: 4px 0;
+        }
+
+        .result-end {
+            text-align: center;
+            padding: 18px 8px 6px 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: rgba(111, 207, 151, 0.08);
+            border-radius: 60px;
+            border: 1px solid rgba(111, 207, 151, 0.15);
+            color: #c6e2d0;
+            word-break: break-word;
+            margin-top: 12px;
+        }
+        .result-end small {
+            display: block;
+            font-weight: 400;
+            font-size: 0.85rem;
+            color: #8e9acb;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+        .footnote {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #59638a;
+            margin-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            padding-top: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 18px 14px 22px; }
+            .current-datetime { font-size: 1.2rem; padding: 10px 0; }
+            .scale { height: 34px; }
+            .scale-wrapper { max-width: 92vw; }
+            .input-group { padding: 14px 12px; }
+            .result-end { font-size: 1.2rem; }
+            .stats-block .label { font-size: 0.75rem; }
+            .stats-block .time { font-size: 0.8rem; }
+        }
+        @media (min-width: 1200px) {
+            .scale-wrapper { max-width: 98vw; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Первая строка: Сейчас ДД ММММ ГГГГ ЧЧ:ММ:СС -->
+    <div class="current-datetime" id="currentDatetime">
+        Сейчас <span id="dateDisplay">--</span> <span id="timeDisplay">--:--:--</span>
+    </div>
+
+    <!-- Статичная дата конца без выплат -->
+    <div class="static-end" id="staticEnd">
+        Без выплат: 31 декабря 2029 года 23:59:59
+    </div>
+
+    <!-- Шкала -->
+    <div class="scale-wrapper">
+        <div class="scale-labels">
+            <span>Начало: 1 янв 2025</span>
+            <span>Конец: 31 дек 2029</span>
+        </div>
+        <div class="scale" id="scaleContainer">
+            <div class="scale-segment scale-passed" id="scalePassed" style="width:0%"></div>
+            <div class="scale-segment scale-remaining" id="scaleRemaining" style="width:100%"></div>
+            <div class="scale-segment scale-bought" id="scaleBought" style="width:0%"></div>
+        </div>
+        <div class="info-row">
+            <div><span class="dot dot-green-light"></span> Пройдено</div>
+            <div><span class="dot dot-white"></span> Остаток</div>
+            <div><span class="dot dot-green-dark"></span> Выкуплено</div>
+        </div>
+    </div>
+
+    <!-- Ввод суммы и курса -->
+    <div class="input-group">
+        <div class="input-field">
+            <label for="sumByn">Сумма (BYN)</label>
+            <input type="number" id="sumByn" placeholder="0" step="0.01" min="0">
+        </div>
+        <div class="input-field">
+            <label for="rateUsd">Курс USD</label>
+            <input type="number" id="rateUsd" placeholder="3.00" step="0.001" min="0.001">
+        </div>
+    </div>
+
+    <!-- Три блока статистики -->
+    <div class="stats-block" id="statsPassed">
+        <div class="label">📊 Прошло: <span class="percent" id="percentPassed">0.00000000%</span></div>
+        <div class="time" id="timePassed">—</div>
+    </div>
+    <div class="stats-block" id="statsSaved">
+        <div class="label">💰 Сэкономлено: <span class="percent" id="percentSaved">0.00000000%</span></div>
+        <div class="time" id="timeSaved">Введите сумму для расчёта</div>
+    </div>
+    <div class="stats-block" id="statsRemaining">
+        <div class="label">⏳ Осталось: <span class="percent" id="percentRemaining">0.00000000%</span></div>
+        <div class="time" id="timeRemaining">—</div>
+    </div>
+
+    <!-- Конец отработки -->
+    <div class="result-end" id="resultEnd">
+        Конец отработки: 31 декабря 2029 года в 23:59:59
+        <small>введите сумму и курс для пересчёта</small>
+    </div>
+    <div class="footnote">Секундная точность · сохранение данных в браузере</div>
+</div>
+
+<script>
+    (function() {
+        const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+
+        // ----- Константы -----
+        const START = new Date(2025, 0, 1, 0, 0, 0, 0);
+        const END   = new Date(2029, 11, 31, 23, 59, 59, 999);
+        const START_TS = START.getTime();
+        const END_TS   = END.getTime();
+        const TOTAL_SEC = 157766400; // ровно 5 лет с учётом високосного 2028
+
+        // ----- DOM -----
+        const dateDisplay = document.getElementById('dateDisplay');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const staticEnd = document.getElementById('staticEnd');
+        const scalePassed = document.getElementById('scalePassed');
+        const scaleRemaining = document.getElementById('scaleRemaining');
+        const scaleBought = document.getElementById('scaleBought');
+        const sumBynInput = document.getElementById('sumByn');
+        const rateUsdInput = document.getElementById('rateUsd');
+
+        const percentPassed = document.getElementById('percentPassed');
+        const timePassed = document.getElementById('timePassed');
+        const percentSaved = document.getElementById('percentSaved');
+        const timeSaved = document.getElementById('timeSaved');
+        const percentRemaining = document.getElementById('percentRemaining');
+        const timeRemaining = document.getElementById('timeRemaining');
+
+        const resultEnd = document.getElementById('resultEnd');
+
+        // ----- Состояние -----
+        let currentSumByn = 0;
+        let currentRate = 3.0;
+        let newEndTimestamp = END_TS;
+
+        // ----- Форматирование -----
+        function pad(n) { return String(n).padStart(2, '0'); }
+
+        function formatDate(ts) {
+            const d = new Date(ts);
+            return `${d.getDate()} ${MONTHS_GEN[d.getMonth()]} ${d.getFullYear()} года в ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+
+        // Преобразуем секунды в строку "X лет Y месяцев Z дней ..."
+        function formatDuration(seconds) {
+            if (seconds < 0) seconds = 0;
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+
+            const remSec = Math.floor(seconds % 60);
+            const remMin = Math.floor(minutes % 60);
+            const remHour = Math.floor(hours % 24);
+
+            let years = Math.floor(days / 365.25);
+            let remDays = days % 365.25;
+            let months = Math.floor(remDays / 30.44);
+            let finalDays = Math.floor(remDays % 30.44);
+
+            let parts = [];
+            if (years > 0) parts.push(years + ' ' + declension(years, 'год', 'года', 'лет'));
+            if (months > 0) parts.push(months + ' ' + declension(months, 'месяц', 'месяца', 'месяцев'));
+            if (finalDays > 0) parts.push(finalDays + ' ' + declension(finalDays, 'день', 'дня', 'дней'));
+            if (remHour > 0) parts.push(remHour + ' ' + declension(remHour, 'час', 'часа', 'часов'));
+            if (remMin > 0) parts.push(remMin + ' ' + declension(remMin, 'минута', 'минуты', 'минут'));
+            if (remSec > 0 || parts.length === 0) parts.push(remSec + ' ' + declension(remSec, 'секунда', 'секунды', 'секунд'));
+
+            return parts.join(' ');
+        }
+
+        function declension(n, one, two, five) {
+            n = Math.abs(n) % 100;
+            if (n >= 11 && n <= 19) return five;
+            let last = n % 10;
+            if (last === 1) return one;
+            if (last >= 2 && last <= 4) return two;
+            return five;
+        }
+
+        // ----- Обновление -----
+        function updateAll() {
+            const now = new Date();
+            const nowTs = now.getTime();
+            const clampedNow = Math.min(Math.max(nowTs, START_TS), END_TS);
+            const nowSec = (clampedNow - START_TS) / 1000;
+
+            // Доля выплаты
+            let sumUsd = 0;
+            if (currentRate > 0 && currentSumByn >= 0) {
+                sumUsd = currentSumByn / currentRate;
+            }
+            let D = Math.min(sumUsd / 30000, 1);
+            if (currentSumByn === 0 || currentRate === 0) D = 0;
+
+            // Новая дата окончания
+            const newEndSec = TOTAL_SEC * (1 - D);
+            newEndTimestamp = START_TS + newEndSec * 1000;
+            const newEndClamped = Math.max(newEndTimestamp, START_TS);
+            const newEndSecClamped = (newEndClamped - START_TS) / 1000;
+
+            // ----- Шкала -----
+            const total = TOTAL_SEC;
+            const nowPos = Math.min(nowSec, total);
+            const endPos = Math.min(newEndSecClamped, total);
+
+            const passed = nowPos;
+            let remaining = 0;
+            if (endPos > nowPos) remaining = endPos - nowPos;
+            const bought = total - Math.max(nowPos, endPos);
+
+            scalePassed.style.width = (passed / total * 100) + '%';
+            scaleRemaining.style.width = (remaining / total * 100) + '%';
+            scaleBought.style.width = (bought / total * 100) + '%';
+
+            // ----- Статистика: Прошло -----
+            const pPassed = (passed / total) * 100;
+            percentPassed.textContent = pPassed.toFixed(8) + '%';
+            timePassed.textContent = formatDuration(passed);
+
+            // ----- Статистика: Сэкономлено -----
+            const savedSec = Math.max(0, (END_TS - newEndClamped) / 1000);
+            const pSaved = (savedSec / total) * 100;
+            percentSaved.textContent = pSaved.toFixed(8) + '%';
+            if (D === 0 || savedSec < 1) {
+                timeSaved.textContent = 'Введите сумму для расчёта';
+            } else {
+                timeSaved.textContent = formatDuration(savedSec);
+            }
+
+            // ----- Статистика: Осталось -----
+            const remainingSec = Math.max(0, (newEndClamped - nowTs) / 1000);
+            const pRemaining = (remainingSec / total) * 100;
+            percentRemaining.textContent = pRemaining.toFixed(8) + '%';
+            timeRemaining.textContent = formatDuration(remainingSec);
+
+            // ----- Конец отработки -----
+            if (D === 0) {
+                resultEnd.innerHTML = `Конец отработки: ${formatDate(END_TS)}<small>без учёта выплат</small>`;
+            } else {
+                const endDateStr = formatDate(newEndClamped);
+                const remainingTime = Math.max(0, (newEndClamped - nowTs) / 1000);
+                let days = Math.floor(remainingTime / 86400);
+                let hours = Math.floor((remainingTime % 86400) / 3600);
+                let minutes = Math.floor((remainingTime % 3600) / 60);
+                let seconds = Math.floor(remainingTime % 60);
+                let detail = '';
+                if (remainingTime > 0) {
+                    detail = ` (осталось ${days}д ${pad(hours)}:${pad(minutes)}:${pad(seconds)})`;
+                } else {
+                    detail = ' (отработка завершена)';
+                }
+                resultEnd.innerHTML = `Конец отработки: ${endDateStr}<small>${detail}</small>`;
+            }
+        }
+
+        // ----- Обновление часов -----
+        function updateClock() {
+            const now = new Date();
+            dateDisplay.textContent = `${now.getDate()} ${MONTHS_GEN[now.getMonth()]} ${now.getFullYear()}`;
+            timeDisplay.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        }
+
+        // ----- Обработчики -----
+        function onInputChange() {
+            let sum = parseFloat(sumBynInput.value);
+            if (isNaN(sum) || sum < 0) sum = 0;
+            currentSumByn = sum;
+
+            let rate = parseFloat(rateUsdInput.value);
+            if (isNaN(rate) || rate <= 0) rate = 0.001;
+            currentRate = rate;
+
+            try {
+                localStorage.setItem('otrabotka_sum', String(currentSumByn));
+                localStorage.setItem('otrabotka_rate', String(currentRate));
+            } catch(e) {}
+
+            updateAll();
+        }
+
+        function loadSaved() {
+            let savedSum = localStorage.getItem('otrabotka_sum');
+            let savedRate = localStorage.getItem('otrabotka_rate');
+            if (savedSum !== null) {
+                let val = parseFloat(savedSum);
+                if (!isNaN(val) && val >= 0) {
+                    currentSumByn = val;
+                    sumBynInput.value = val;
+                }
+            }
+            if (savedRate !== null) {
+                let val = parseFloat(savedRate);
+                if (!isNaN(val) && val > 0) {
+                    currentRate = val;
+                    rateUsdInput.value = val;
+                }
+            }
+            if (!savedRate) {
+                rateUsdInput.value = '3.0';
+                currentRate = 3.0;
+            }
+        }
+
+        // ----- Инициализация -----
+        function init() {
+            staticEnd.textContent = 'Без выплат: ' + formatDate(END_TS);
+            loadSaved();
+            sumBynInput.addEventListener('input', onInputChange);
+            rateUsdInput.addEventListener('input', onInputChange);
+            onInputChange();
+            setInterval(() => {
+                updateClock();
+                updateAll();
+            }, 1000);
+            updateClock();
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
